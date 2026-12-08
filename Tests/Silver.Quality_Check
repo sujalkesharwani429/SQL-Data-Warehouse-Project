@@ -1,0 +1,205 @@
+
+/*
+===============================================================================
+                    SILVER LAYER - DATA QUALITY TESTS
+===============================================================================
+
+Project       : SQL Data Warehouse Project
+Author        : Sujal Kesharwani
+Database      : Datawarehouse
+Layer         : Silver
+
+Description:
+    Performs data quality checks on Silver Layer tables.
+
+Tests Included:
+    1. Duplicate Customer ID Check
+    2. Duplicate Product ID Check
+    3. NULL Customer ID Check
+    4. NULL Product ID Check
+    5. Sales NULL Value Check
+    6. Unmatched Customer Reference Check
+    7. Unmatched Product Reference Check
+    8. Sales Date Validation
+
+Known Source Data Issue:
+    19 Sales records contain NULL Order Dates in
+    the original source data.
+
+===============================================================================
+*/
+
+USE Datawarehouse;
+GO
+
+
+/*
+===============================================================================
+                    1. DUPLICATE CHECKS
+===============================================================================
+*/
+
+-- Check duplicate Customer IDs
+
+SELECT
+    cst_id,
+    COUNT(*) AS Duplicate_Count
+FROM Silver.crm_cust_info
+GROUP BY cst_id
+HAVING COUNT(*) > 1;
+
+
+-- Check duplicate Product IDs
+
+SELECT
+    prd_id,
+    COUNT(*) AS Duplicate_Count
+FROM Silver.crm_prd_info
+GROUP BY prd_id
+HAVING COUNT(*) > 1;
+
+GO
+
+
+/*
+===============================================================================
+                    2. NULL VALUE CHECKS
+===============================================================================
+*/
+
+-- Check NULL Customer IDs
+
+SELECT
+    COUNT(*) AS Null_Customer_IDs
+FROM Silver.crm_cust_info
+WHERE cst_id IS NULL;
+
+
+-- Check NULL Product IDs
+
+SELECT
+    COUNT(*) AS Null_Product_IDs
+FROM Silver.crm_prd_info
+WHERE prd_id IS NULL;
+
+GO
+
+
+/*
+===============================================================================
+                    3. SALES NULL VALUE CHECKS
+===============================================================================
+*/
+
+SELECT
+    COUNT(*) AS Total_Rows,
+
+    SUM(CASE
+        WHEN sls_ord_num IS NULL THEN 1
+        ELSE 0
+    END) AS Null_Order,
+
+    SUM(CASE
+        WHEN sls_prd_key IS NULL THEN 1
+        ELSE 0
+    END) AS Null_Product_Key,
+
+    SUM(CASE
+        WHEN sls_cust_id IS NULL THEN 1
+        ELSE 0
+    END) AS Null_Customer_ID
+
+FROM Silver.crm_sales_details;
+
+GO
+
+
+/*
+===============================================================================
+                    4. REFERENTIAL INTEGRITY CHECKS
+===============================================================================
+*/
+
+-- Check unmatched Customer IDs
+
+SELECT
+    COUNT(*) AS Unmatched_Customers
+FROM Silver.crm_sales_details s
+LEFT JOIN Silver.crm_cust_info c
+    ON s.sls_cust_id = c.cst_id
+WHERE c.cst_id IS NULL;
+
+
+-- Check unmatched Product Keys
+
+SELECT
+    COUNT(*) AS Unmatched_Products
+FROM Silver.crm_sales_details s
+LEFT JOIN Silver.crm_prd_info p
+    ON s.sls_prd_key = p.prd_key
+WHERE p.prd_key IS NULL;
+
+GO
+
+
+/*
+===============================================================================
+                    5. SALES DATE VALIDATION
+===============================================================================
+*/
+
+SELECT
+    COUNT(*) AS Total_Rows,
+
+    SUM(CASE
+        WHEN sls_order_dt IS NULL THEN 1
+        ELSE 0
+    END) AS Null_Order_Dates,
+
+    SUM(CASE
+        WHEN sls_ship_dt IS NULL THEN 1
+        ELSE 0
+    END) AS Null_Ship_Dates,
+
+    SUM(CASE
+        WHEN sls_due_dt IS NULL THEN 1
+        ELSE 0
+    END) AS Null_Due_Dates,
+
+    SUM(CASE
+        WHEN sls_order_dt > sls_ship_dt THEN 1
+        ELSE 0
+    END) AS Invalid_Order_Ship_Dates,
+
+    SUM(CASE
+        WHEN sls_ship_dt > sls_due_dt THEN 1
+        ELSE 0
+    END) AS Invalid_Ship_Due_Dates
+
+FROM Silver.crm_sales_details;
+
+GO
+
+
+/*
+===============================================================================
+                    6. SOURCE DATA ISSUE VERIFICATION
+===============================================================================
+*/
+
+-- Verify missing Order Dates in original Bronze data
+
+SELECT
+    COUNT(*) AS Missing_Source_Order_Dates
+FROM Bronze.crm_sales_details
+WHERE sls_order_dt IS NULL
+   OR sls_order_dt = 0;
+
+GO
+
+
+/*
+===============================================================================
+                    END OF SILVER DATA QUALITY TESTS
+===============================================================================
+*/
