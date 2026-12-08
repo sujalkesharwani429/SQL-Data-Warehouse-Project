@@ -44,6 +44,7 @@ WARNING:
     5. Execute this script only when table recreation is intended.
 
 ===============================================================================
+*/
 use Datawarehouse
 
 if OBJECT_ID ('bronze.crm_cust_info', 'U') is not null
@@ -112,4 +113,4 @@ id Nvarchar (50),
 cat Nvarchar (50),
 subcat Nvarchar (50),
 maintanance Nvarchar (50)
-);*/
+);
