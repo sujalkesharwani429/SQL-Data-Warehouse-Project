@@ -1,0 +1,277 @@
+/*
+===============================================================================
+  Project      : SQL Data Warehouse Project
+  Script Name  : quality_checks_gold.sql
+  Layer        : Gold
+  Purpose      : Data-quality validation for all three Gold views:
+                 1. Gold.dim_Customers
+                 2. Gold.dim_Product
+                 3. Gold.Fact_sales
+
+  How to use   : Run after the Gold views have been created and Silver data
+                 has been loaded. Review each result set.
+  Notes        : Most checks return rows/counts that need review. Duplicate
+                 and mismatch queries should ideally return zero rows.
+                 NULLs in optional descriptive attributes are reported for
+                 investigation and are not automatically treated as errors.
+===============================================================================
+*/
+
+USE Datawarehouse;
+GO
+
+/*=============================================================================
+  SECTION 1: CUSTOMER DIMENSION - Gold.dim_Customers
+=============================================================================*/
+
+PRINT '1.1 Customer Dimension - Row Count';
+SELECT
+    COUNT(*) AS Total_Customers,
+    18484 AS Previously_Observed_Rows
+FROM Gold.dim_Customers;
+GO
+
+PRINT '1.2 Customer Dimension - NULL Checks';
+SELECT
+    COUNT(*) AS Total_Customers,
+    SUM(CASE WHEN Customer_Key IS NULL THEN 1 ELSE 0 END) AS Null_Customer_Key,
+    SUM(CASE WHEN Customer_Id IS NULL THEN 1 ELSE 0 END) AS Null_Customer_Id,
+    SUM(CASE WHEN Customer_No IS NULL THEN 1 ELSE 0 END) AS Null_Customer_No,
+    SUM(CASE WHEN Firstname IS NULL THEN 1 ELSE 0 END) AS Null_Firstname,
+    SUM(CASE WHEN Lastname IS NULL THEN 1 ELSE 0 END) AS Null_Lastname
+FROM Gold.dim_Customers;
+GO
+
+PRINT '1.3 Customer Dimension - Duplicate Surrogate Keys (Expected: 0 rows)';
+SELECT Customer_Key, COUNT(*) AS Duplicate_Count
+FROM Gold.dim_Customers
+GROUP BY Customer_Key
+HAVING COUNT(*) > 1;
+GO
+
+PRINT '1.4 Customer Dimension - Duplicate Customer IDs (Expected: 0 rows)';
+SELECT Customer_Id, COUNT(*) AS Duplicate_Count
+FROM Gold.dim_Customers
+GROUP BY Customer_Id
+HAVING COUNT(*) > 1;
+GO
+
+PRINT '1.5 Customer Dimension - Duplicate Customer Numbers (Review)';
+SELECT Customer_No, COUNT(*) AS Duplicate_Count
+FROM Gold.dim_Customers
+GROUP BY Customer_No
+HAVING COUNT(*) > 1;
+GO
+
+PRINT '1.6 Customer Dimension - Gender Values (Data Profiling)';
+SELECT Gender, COUNT(*) AS Customer_Count
+FROM Gold.dim_Customers
+GROUP BY Gender
+ORDER BY Customer_Count DESC;
+GO
+
+PRINT '1.7 Customer Dimension - Country Values (Data Profiling)';
+SELECT Country, COUNT(*) AS Customer_Count
+FROM Gold.dim_Customers
+GROUP BY Country
+ORDER BY Customer_Count DESC;
+GO
+
+
+/*=============================================================================
+  SECTION 2: PRODUCT DIMENSION - Gold.dim_Product
+=============================================================================*/
+
+PRINT '2.1 Product Dimension - Row Count';
+SELECT
+    COUNT(*) AS Total_Products,
+    396 AS Previously_Observed_Rows
+FROM Gold.dim_Product;
+GO
+
+PRINT '2.2 Product Dimension - NULL Checks';
+SELECT
+    COUNT(*) AS Total_Products,
+    SUM(CASE WHEN product_key IS NULL THEN 1 ELSE 0 END) AS Null_Product_Key,
+    SUM(CASE WHEN Product_Id IS NULL THEN 1 ELSE 0 END) AS Null_Product_Id,
+    SUM(CASE WHEN Product_No IS NULL THEN 1 ELSE 0 END) AS Null_Product_No,
+    SUM(CASE WHEN Product_Name IS NULL THEN 1 ELSE 0 END) AS Null_Product_Name,
+    SUM(CASE WHEN Product_Cost IS NULL THEN 1 ELSE 0 END) AS Null_Product_Cost,
+    SUM(CASE WHEN prd_start_dt IS NULL THEN 1 ELSE 0 END) AS Null_Product_Start_Date
+FROM Gold.dim_Product;
+GO
+
+PRINT '2.3 Product Dimension - Duplicate Surrogate Keys (Expected: 0 rows)';
+SELECT product_key, COUNT(*) AS Duplicate_Count
+FROM Gold.dim_Product
+GROUP BY product_key
+HAVING COUNT(*) > 1;
+GO
+
+PRINT '2.4 Product Dimension - Duplicate Product IDs (Expected: 0 rows)';
+SELECT Product_Id, COUNT(*) AS Duplicate_Count
+FROM Gold.dim_Product
+GROUP BY Product_Id
+HAVING COUNT(*) > 1;
+GO
+
+PRINT '2.5 Product Dimension - Duplicate Product Numbers (Expected: 0 rows)';
+SELECT Product_No, COUNT(*) AS Duplicate_Count
+FROM Gold.dim_Product
+GROUP BY Product_No
+HAVING COUNT(*) > 1;
+GO
+
+PRINT '2.6 Product Dimension - Missing Category Mapping (Review)';
+SELECT
+    Product_Id,
+    Product_No,
+    Category_Id,
+    Category,
+    Sub_Category
+FROM Gold.dim_Product
+WHERE Category_Id IS NOT NULL
+  AND Category IS NULL;
+GO
+
+PRINT '2.7 Product Dimension - Negative Product Costs (Expected: 0 rows)';
+SELECT Product_Id, Product_No, Product_Name, Product_Cost
+FROM Gold.dim_Product
+WHERE Product_Cost < 0;
+GO
+
+PRINT '2.8 Product Dimension - Product Line Values (Data Profiling)';
+SELECT Product_Line, COUNT(*) AS Product_Count
+FROM Gold.dim_Product
+GROUP BY Product_Line
+ORDER BY Product_Count DESC;
+GO
+
+
+/*=============================================================================
+  SECTION 3: FACT SALES - Gold.Fact_sales
+=============================================================================*/
+
+PRINT '3.1 Fact Sales - Row Count';
+SELECT
+    (SELECT COUNT(*) FROM Gold.Fact_sales) AS Gold_Fact_Rows,
+    (SELECT COUNT(*) FROM Silver.crm_sales_details) AS Silver_Sales_Rows,
+    (SELECT COUNT(*) FROM Silver.crm_sales_details)
+      - (SELECT COUNT(*) FROM Gold.Fact_sales) AS Row_Count_Difference;
+GO
+
+PRINT '3.2 Fact Sales - NULL Checks';
+SELECT
+    COUNT(*) AS Total_Sales,
+    SUM(CASE WHEN Order_No IS NULL THEN 1 ELSE 0 END) AS Null_Order_No,
+    SUM(CASE WHEN Customer_Key IS NULL THEN 1 ELSE 0 END) AS Missing_Customer_Key,
+    SUM(CASE WHEN Product_Key IS NULL THEN 1 ELSE 0 END) AS Missing_Product_Key,
+    SUM(CASE WHEN Order_Id IS NULL THEN 1 ELSE 0 END) AS Null_Order_Date,
+    SUM(CASE WHEN Ship_Date IS NULL THEN 1 ELSE 0 END) AS Null_Ship_Date,
+    SUM(CASE WHEN Due_Dt IS NULL THEN 1 ELSE 0 END) AS Null_Due_Date,
+    SUM(CASE WHEN Sales IS NULL THEN 1 ELSE 0 END) AS Null_Sales,
+    SUM(CASE WHEN Quantity IS NULL THEN 1 ELSE 0 END) AS Null_Quantity,
+    SUM(CASE WHEN Price IS NULL THEN 1 ELSE 0 END) AS Null_Price
+FROM Gold.Fact_sales;
+GO
+
+PRINT '3.3 Fact Sales - Customer Key Referential Integrity (Expected: 0 rows)';
+SELECT fs.*
+FROM Gold.Fact_sales AS fs
+LEFT JOIN Gold.dim_Customers AS dc
+    ON fs.Customer_Key = dc.Customer_Key
+WHERE fs.Customer_Key IS NULL
+   OR dc.Customer_Key IS NULL;
+GO
+
+PRINT '3.4 Fact Sales - Product Key Referential Integrity (Expected: 0 rows)';
+SELECT fs.*
+FROM Gold.Fact_sales AS fs
+LEFT JOIN Gold.dim_Product AS dp
+    ON fs.Product_Key = dp.product_key
+WHERE fs.Product_Key IS NULL
+   OR dp.product_key IS NULL;
+GO
+
+PRINT '3.5 Fact Sales - Invalid Date Sequence (Expected: 0 rows)';
+SELECT
+    Order_No,
+    Order_Id AS Order_Date,
+    Ship_Date,
+    Due_Dt
+FROM Gold.Fact_sales
+WHERE (Order_Id IS NOT NULL AND Ship_Date IS NOT NULL AND Order_Id > Ship_Date)
+   OR (Ship_Date IS NOT NULL AND Due_Dt IS NOT NULL AND Ship_Date > Due_Dt);
+GO
+
+PRINT '3.6 Fact Sales - Negative Sales, Quantity or Price (Review)';
+SELECT
+    Order_No,
+    Sales,
+    Quantity,
+    Price
+FROM Gold.Fact_sales
+WHERE Sales < 0
+   OR Quantity < 0
+   OR Price < 0;
+GO
+
+PRINT '3.7 Fact Sales - Sales Calculation Mismatch (Review)';
+SELECT
+    Order_No,
+    Sales,
+    Quantity,
+    Price,
+    (Quantity * Price) AS Calculated_Sales
+FROM Gold.Fact_sales
+WHERE Sales IS NOT NULL
+  AND Quantity IS NOT NULL
+  AND Price IS NOT NULL
+  AND ABS(CAST(Sales AS DECIMAL(18,2))
+        - CAST(Quantity * Price AS DECIMAL(18,2))) > 0.01;
+GO
+
+PRINT '3.8 Fact Sales - Potential Duplicate Fact Rows (Review)';
+SELECT
+    Order_No,
+    Product_Key,
+    Customer_Key,
+    Order_Id,
+    Ship_Date,
+    Due_Dt,
+    Sales,
+    Quantity,
+    Price,
+    COUNT(*) AS Duplicate_Count
+FROM Gold.Fact_sales
+GROUP BY
+    Order_No,
+    Product_Key,
+    Customer_Key,
+    Order_Id,
+    Ship_Date,
+    Due_Dt,
+    Sales,
+    Quantity,
+    Price
+HAVING COUNT(*) > 1;
+GO
+
+
+/*=============================================================================
+  SECTION 4: GOLD LAYER SUMMARY
+=============================================================================*/
+
+PRINT '4.1 Gold Layer - Final View Row Counts';
+SELECT 'dim_Customers' AS View_Name, COUNT(*) AS Total_Rows
+FROM Gold.dim_Customers
+UNION ALL
+SELECT 'dim_Product', COUNT(*)
+FROM Gold.dim_Product
+UNION ALL
+SELECT 'Fact_sales', COUNT(*)
+FROM Gold.Fact_sales;
+GO
+
+PRINT 'Gold Layer quality-check script completed. Review all result sets.';
+GO
