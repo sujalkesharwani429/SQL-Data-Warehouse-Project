@@ -165,6 +165,11 @@ with (
 print '---------------------------------------------------------------------' 
 print 'Rows inserted'
 print '---------------------------------------------------------------------' 
-End
+End;
+GO
 
-Exec Bronze.load_bronze
+Use Datawarehouse;
+GO
+
+Exec Bronze.load_bronze;
+GO
