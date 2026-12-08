@@ -1,6 +1,6 @@
 /*
 ===============================================================================
-                        BRONZE LAYER - DATA CLEANSING
+                        SILVER LAYER - DATA CLEANSING
 ===============================================================================
 
 Project       : Data Warehouse and Analytics Project
@@ -11,7 +11,7 @@ Layer         : Silver (Cleaned Data Layer)
 
 Description:
     This stored procedure loads raw data from Bronze layer source
-    systems into the corresponding Bronze Layer tables.
+    systems into the corresponding Silver Layer tables.
 
 Source Systems:
     CRM - Customer Relationship Management
@@ -45,7 +45,7 @@ WARNING:
        and a verified backup.
 
 ===============================================================================
-/*
+*/
 Create or alter procedure Silver.load_silver as
 Begin
 
@@ -267,4 +267,4 @@ print '=========================================================================
 END
 
 exec Silver.load_silver
-*/
+
