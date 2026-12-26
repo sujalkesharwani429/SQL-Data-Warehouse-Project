@@ -202,23 +202,11 @@ Run the scripts in the `Tests/` folder after loading the relevant layer.
 
 ## Power BI Dashboards
 
-The Gold views are used to build four comprehensive Power BI dashboard pages.
-
-### Mobile Sales Dashboard
-
-![Mobile Sales Dashboard](Power.BI%20Dashboard/1.webp)
-
-Highlights:
-- Total transactions and quantity sold
-- Total sales revenue and average sales
-- Top mobile models performance
-- Sales distribution by day of week
-- Brand performance analysis (Vivo featured)
-- Price per unit and market share metrics
+The Gold views are used to build three comprehensive Power BI dashboard pages.
 
 ### Customer Analysis Dashboard
 
-![Customer Analysis Dashboard](Power.BI%20Dashboard/2.webp)
+![Customer Analysis Dashboard](Dashboard/2.png)
 
 Highlights:
 - Total customers: 18K across 7 countries
@@ -229,7 +217,7 @@ Highlights:
 
 ### Product Analysis Dashboard
 
-![Product Analysis Dashboard](Power.BI%20Dashboard/3.png)
+![Product Analysis Dashboard](Dashboard/3.png)
 
 Highlights:
 - 295 total products across 37 categories and 37 sub-categories
