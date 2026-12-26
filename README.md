@@ -206,7 +206,7 @@ The Gold views are used to build three comprehensive Power BI dashboard pages.
 
 ### Customer Analysis Dashboard
 
-![Customer Analysis Dashboard](Dashboard/2.png)
+![Customer Analysis Dashboard](Dashboard/2_Customer_Analysis_Dashboard.png)
 
 Highlights:
 - Total customers: 18K across 7 countries
