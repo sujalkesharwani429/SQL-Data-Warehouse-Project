@@ -217,7 +217,7 @@ Highlights:
 
 ### Product Analysis Dashboard
 
-![Product Analysis Dashboard](Dashboard/3.png)
+![Product Analysis Dashboard](Dashboard/3_Product_Analysis_Dashboard.png)
 
 Highlights:
 - 295 total products across 37 categories and 37 sub-categories
@@ -227,7 +227,7 @@ Highlights:
 
 ### Sales Analysis Dashboard
 
-![Sales Analysis Dashboard](Power.BI%20Dashboard/4.png)
+![Sales Analysis Dashboard](Dashboard/4_Sales_Analysis_Dashboard.png)
 
 Highlights:
 - 27.7K total orders with 60K total quantity
