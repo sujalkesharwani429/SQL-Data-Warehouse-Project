@@ -1,7 +1,9 @@
 # SQL Data Warehouse Project
 
 A SQL Server-based data warehouse project that integrates CRM and ERP source data, processes it through Bronze, Silver, and Gold layers, and delivers business-focused analytics through Power BI dashboards.
-
+(https://img.shields.io/badge/SQL%20Server-T--SQL-CC2927)
+![Power BI](https://img.shields.io/badge/Power%20BI-Dashboard-F2C811)
+![License](https://img.shields.io/badge/License-MIT-green)
 ## Project Overview
 
 This project demonstrates an end-to-end data warehousing workflow, from raw CSV ingestion and data cleansing to dimensional modelling, data quality validation, and dashboard reporting.
